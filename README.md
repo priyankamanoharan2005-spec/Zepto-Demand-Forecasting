@@ -1,0 +1,145 @@
+
+# Zepto Demand Forecasting
+
+## Project Overview
+
+This project analyses historical Zepto sales data and builds a weekly demand forecasting model for 33 SKUs.
+
+## A3 – Data Quality Log
+
+### Cleaning rules applied
+
+| Rule | Cleaning action | Result |
+|---|---|---|
+| 1 | Removed exact duplicate rows | 50 rows removed |
+| 2 | Removed leading/trailing spaces and converted SKU IDs to uppercase | Distinct SKUs reduced from 96 to 33 |
+| 3 | Converted selling prices into whole-number INR values | Price conversion completed |
+| 4 | Replaced units_sold values greater than 1000 with missing values | 12 values blanked |
+
+### Final cleaned dataset
+
+- Raw dataset rows: 30,374
+- Cleaned dataset rows: 30,324
+- Distinct SKUs: 33
+- Missing units_sold values: 254
+- Missing price_inr values: 0
+
+### Why missing sales values were not replaced with zero
+
+A blank units_sold value represents an unrecorded sales value, not necessarily zero sales.
+
+Replacing missing values with zero would incorrectly assume that no units were sold. This could distort weekly demand calculations and lead to inaccurate forecasts.
+
+Therefore, missing values were retained as blank values.
+
+## Part C: Backtesting and Model Evaluation
+
+### C1. Backtesting
+
+The forecasting model was evaluated at three historical origins: weeks 94, 113, and 134.
+
+- Total backtest observations: 360
+- 30 SKUs tested at each origin
+- 4 forecast weeks per origin
+- Compared festive-adjusted forecasts against a no-uplift baseline.
+
+Results saved in `outputs/backtest.csv`.
+
+### C2. Forecast Accuracy
+
+#### Overall MAPE
+
+| Forecast Method | MAPE (%) |
+|---|---:|
+| Festive-adjusted model | 8.81 |
+| No-uplift baseline | 16.22 |
+
+The festive-adjusted model reduced overall MAPE by approximately 45.7%.
+
+#### Festive vs Non-festive MAPE
+
+| Week Type | Model MAPE (%) | Baseline MAPE (%) |
+|---|---:|---:|
+| Festive | 10.39 | 28.17 |
+| Non-festive | 7.69 | 7.69 |
+
+The festive adjustment improved forecast accuracy during festival weeks.
+
+#### MAPE by Category
+
+| Category | Model MAPE (%) | Baseline MAPE (%) |
+|---|---:|---:|
+| Beverages | 7.93 | 11.05 |
+| Diyas & Decor | 10.07 | 20.11 |
+| Dry Fruits | 10.10 | 18.59 |
+| Snacks | 8.70 | 16.27 |
+| Staples | 8.17 | 9.21 |
+| Sweets | 7.92 | 22.10 |
+
+The festive-adjusted model achieved lower MAPE in all six categories.
+
+### C3. Prediction Intervals
+
+Relative error was calculated as:
+
+`e = (actual_units - forecast_units) / forecast_units`
+
+| Metric | Result |
+|---|---:|
+| Mean relative error (μ) | 0.0192 |
+| Standard deviation (s) | 0.1115 |
+| Share within μ ± 1s | 66.94% |
+| Share within μ ± 2s | 96.94% |
+| Actuals inside prediction band | 96.67% |
+
+Prediction bands were calculated using:
+
+`lower = forecast × (1 + μ - 1.96s)`
+
+`upper = forecast × (1 + μ + 1.96s)`
+
+The prediction bands captured 96.67% of historical actual demand, showing good empirical coverage in the backtest.
+
+The forecast output with prediction intervals is saved in `outputs/forecast_next4w.csv`.
+
+---
+
+## Part E: Model Card
+
+### Forecast Purpose and Period
+
+The model forecasts weekly demand for 30 established SKUs across six categories for weeks 145–148 (6 October–2 November 2025). It supports inventory planning and festive replenishment.
+
+### Data Used
+
+- Synthetic daily sales data covering 2 January 2023–5 October 2025.
+- 33 SKUs across six categories.
+- Cleaned weekly demand, SKU master and festival calendar.
+- Forecast origin: week 144.
+
+### Methodology
+
+1. Calculate each SKU's baseline using the previous 12 weeks.
+2. Exclude festive weeks and require at least four valid observations.
+3. Calculate festive ratios using actual festive demand divided by baseline.
+4. Average ratios by category and festival label using data up to the forecast origin.
+5. Multiply SKU baselines by applicable festive multipliers to produce forecasts.
+
+### Model Accuracy
+
+- Overall MAPE: 8.81%, compared with 16.22% for the no-uplift baseline.
+- Festive MAPE: 10.39%, compared with 28.17%.
+- Non-festive MAPE: 7.69%.
+- Historical actuals inside prediction bands: 96.67%.
+
+### Drift Risks and Refit Triggers
+
+1. **Demand accuracy drift:** Refit if rolling four-week backtest MAPE exceeds 12%.
+2. **Festive pattern drift:** Review and refit festive multipliers if a newly observed category-festival ratio differs by more than 20% from the stored multiplier.
+3. **Data quality drift:** Investigate and rerun cleaning if missing weekly demand exceeds 5% of expected SKU-week observations in a four-week period.
+
+### Limitations
+
+1. The dataset is synthetic and may not represent real customer purchasing behaviour.
+2. Each festival has only two or three historical occurrences, limiting the reliability of festive multipliers.
+3. New SKUs have limited history and cannot satisfy the main model's four-week baseline requirement. Their forecasts are less reliable.
