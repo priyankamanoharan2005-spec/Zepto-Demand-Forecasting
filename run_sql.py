@@ -4,6 +4,7 @@ import pandas as pd
 
 
 def main(sql_path, out_csv=None):
+    """Execute a SQL query against project CSV files and optionally save the result."""
     con = sqlite3.connect(":memory:")
     for f in glob.glob("data/*.csv") + glob.glob("outputs/*.csv"):
         pd.read_csv(f).to_sql(os.path.splitext(os.path.basename(f))[0], con,

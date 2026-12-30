@@ -143,3 +143,78 @@ The model forecasts weekly demand for 30 established SKUs across six categories 
 1. The dataset is synthetic and may not represent real customer purchasing behaviour.
 2. Each festival has only two or three historical occurrences, limiting the reliability of festive multipliers.
 3. New SKUs have limited history and cannot satisfy the main model's four-week baseline requirement. Their forecasts are less reliable.
+
+---
+
+## E5 – Reproducibility and Run Instructions
+
+### Requirements
+
+- Python 3
+- pandas
+- numpy
+- sqlite3 (Python standard library)
+
+Install dependencies:
+
+    pip install pandas numpy
+
+### Project Run Order
+
+Run commands from the project root directory.
+
+**1. Generate raw datasets**
+
+    python generate_data.py
+
+**2. Clean daily sales data**
+
+    python clean_data.py
+
+**3. Generate weekly demand**
+
+    python run_sql.py sql/01_weekly_demand.sql data/weekly_demand.csv
+
+**4. Generate the main forecast**
+
+    python -c "from forecast import make_forecast; f, c = make_forecast(144); f.to_csv('outputs/forecast_next4w.csv', index=False)"
+
+**5. Generate top-three SKU ranking**
+
+    python run_sql.py sql/02_rank_forecast.sql outputs/top3_skus.csv
+
+**6. Run historical backtesting**
+
+    python backtest.py
+
+**7. Generate cold-start outputs**
+
+In Capstone_Learning_Notebook.ipynb, run the cold-start forecast, Navratri reality-check, and prediction-interval analysis cells, followed by the cell that saves the three output files.
+
+These generate:
+- outputs/forecast_cold_start.csv
+- outputs/cold_start_reality_check.csv
+- outputs/cold_start_intervals.csv
+
+Run the cold-start SQL separately:
+
+    python run_sql.py sql/03_cold_start.sql
+
+### Repository Structure
+
+| File or folder | Purpose |
+|---|---|
+| generate_data.py | Generates synthetic datasets |
+| clean_data.py | Cleans raw sales data |
+| run_sql.py | Executes SQL queries |
+| forecast.py | Contains forecasting functions |
+| backtest.py | Evaluates forecast accuracy |
+| Capstone_Learning_Notebook.ipynb | Documents project workflow |
+| data/ | Project datasets |
+| sql/ | SQL queries |
+| outputs/ | Forecast and evaluation results |
+| ai/ | AI prompt library and SQL audit |
+| docs/ | Decision memo |
+| AI_LOG.md | AI usage documentation |
+
+All project paths are relative to the repository root.
