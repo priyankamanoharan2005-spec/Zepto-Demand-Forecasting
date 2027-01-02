@@ -287,7 +287,15 @@ Missing price_inr: 0
 
 ### 3. Generate Weekly Demand
 ```text
-Weekly demand records generated successfully.
+sku_id  week_no week_start  is_festive_week  festival_label  weekly_units  price_inr
+SKU001  1       2023-01-02  0                None            182.000000    560.0
+SKU001  2       2023-01-09  0                None            157.000000    560.0
+SKU001  3       2023-01-16  0                None            149.000000    560.0
+...
+SKU030  144     2025-09-29  1                Navratri        1224.000000   580.0
+SKU031  141     2025-09-08  0                None            571.000000    625.0
+SKU032  141     2025-09-08  0                None            565.000000    480.0
+SKU033  141     2025-09-08  0                None            274.000000    185.0
 ```
 
 ### 4. Generate Main Forecast
@@ -298,7 +306,25 @@ Shape: (120, 12)
 
 ### 5. Top-Three SKU Ranking
 ```text
-18 ranking records across 6 categories.
+sku_id  category       category_rank  total_forecast_value  category_value_share_pct
+SKU025  Beverages      1              1.009205e+06          30.52
+SKU024  Beverages      2              8.603887e+05          26.02
+SKU022  Beverages      3              7.606808e+05          23.00
+SKU012  Diyas & Decor  1              1.070670e+06          37.12
+SKU011  Diyas & Decor  2              8.781829e+05          30.45
+SKU015  Diyas & Decor  3              3.638763e+05          12.62
+SKU006  Dry Fruits     1              1.938768e+06          24.49
+SKU007  Dry Fruits     2              1.894293e+06          23.93
+SKU008  Dry Fruits     3              1.609152e+06          20.33
+SKU016  Snacks         1              1.119986e+06          36.65
+SKU020  Snacks         2              5.915811e+05          19.36
+SKU018  Snacks         3              4.757250e+05          15.57
+SKU029  Staples        1              3.449487e+06          28.42
+SKU026  Staples        2              2.982038e+06          24.57
+SKU030  Staples        3              2.794611e+06          23.03
+SKU005  Sweets         1              1.582579e+06          27.90
+SKU004  Sweets         2              1.273620e+06          22.46
+SKU002  Sweets         3              1.254076e+06          22.11
 ```
 
 ### 6. Historical Backtesting
