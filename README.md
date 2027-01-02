@@ -268,3 +268,54 @@ Run the cold-start SQL separately:
 | AI_LOG.md | AI usage documentation |
 
 All project paths are relative to the repository root.
+
+## Pasted Script Output
+
+### 1. Generate Raw Data
+```text
+30374 raw rows written
+```
+
+### 2. Clean Daily Sales Data
+```text
+Cleaned dataset saved: data/clean_daily_sales.csv
+Shape: (30324, 4)
+Distinct SKUs: 33
+Missing units_sold: 254
+Missing price_inr: 0
+```
+
+### 3. Generate Weekly Demand
+```text
+Weekly demand records generated successfully.
+```
+
+### 4. Generate Main Forecast
+```text
+Forecast output: outputs/forecast_next4w.csv
+Shape: (120, 12)
+```
+
+### 5. Top-Three SKU Ranking
+```text
+18 ranking records across 6 categories.
+```
+
+### 6. Historical Backtesting
+```text
+Backtest shape: (360, 17)
+Forecast origins: [94, 113, 134]
+Rows per origin:
+94     120
+113    120
+134    120
+Backtest saved successfully!
+```
+
+### 7. Cold-Start SQL
+```text
+sku_id  qualifying_week_count
+SKU031  2
+SKU032  2
+SKU033  2
+```
