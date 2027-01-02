@@ -1,6 +1,11 @@
 
 import pandas as pd
 
+# C3 - Prediction interval constants
+RELATIVE_ERROR_MEAN = 0.019203439075671142
+RELATIVE_ERROR_STD = 0.11149541506683144
+INTERVAL_Z = 1.96
+
 # Load project datasets
 weekly = pd.read_csv("data/weekly_demand.csv")
 sku_master = pd.read_csv("data/sku_master.csv")
@@ -110,6 +115,14 @@ def make_forecast(origin):
             forecast_units = base * multiplier
             value_inr = forecast_units * price
 
+            lower_units = forecast_units * (
+                1 + RELATIVE_ERROR_MEAN - INTERVAL_Z * RELATIVE_ERROR_STD
+            )
+
+            upper_units = forecast_units * (
+                1 + RELATIVE_ERROR_MEAN + INTERVAL_Z * RELATIVE_ERROR_STD
+            )
+
             results.append({
                 "sku_id": sku_id,
                 "category": category,
@@ -119,6 +132,8 @@ def make_forecast(origin):
                 "baseline_units": base,
                 "multiplier": multiplier,
                 "forecast_units": forecast_units,
+                "lower_units": lower_units,
+                "upper_units": upper_units,
                 "price_inr": price,
                 "value_inr": value_inr
             })

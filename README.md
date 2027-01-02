@@ -9,12 +9,13 @@ This project analyses historical Zepto sales data and builds a weekly demand for
 
 ### Cleaning rules applied
 
-| Rule | Cleaning action | Result |
-|---|---|---|
-| 1 | Removed exact duplicate rows | 50 rows removed |
-| 2 | Removed leading/trailing spaces and converted SKU IDs to uppercase | Distinct SKUs reduced from 96 to 33 |
-| 3 | Converted selling prices into whole-number INR values | Price conversion completed |
-| 4 | Replaced units_sold values greater than 1000 with missing values | 12 values blanked |
+| Rule | Cleaning action | Rows affected | Check / evidence |
+|---|---|---:|---|
+| 1 | Removed exact duplicate rows | 50 removed | Rows reduced from 30,374 to 30,324 |
+| 2 | Standardised SKU IDs by trimming spaces and converting to uppercase | 30,324 processed | Distinct SKUs reduced from 96 to 33 |
+| 3 | Converted selling prices into whole-number INR values | 30,324 processed | Final missing price_inr values = 0 |
+| 4 | Blanked units_sold values greater than 1,000 | 12 blanked | 12 outliers identified and blanked |
+| 5 | Preserved other missing units_sold values | 242 preserved | 242 pre-existing blanks retained; final total = 254 |
 
 ### Final cleaned dataset
 
@@ -31,6 +32,55 @@ A blank units_sold value represents an unrecorded sales value, not necessarily z
 Replacing missing values with zero would incorrectly assume that no units were sold. This could distort weekly demand calculations and lead to inaccurate forecasts.
 
 Therefore, missing values were retained as blank values.
+
+## Part B: Forecasting
+
+### B2. Four-Week Forecast Summary
+
+The main forecast was generated using origin week 144 for weeks 145–148.
+The forecast covers 30 established SKUs. Cold-start SKUs SKU031, SKU032,
+and SKU033 were excluded from the main forecast and handled separately.
+
+| Forecast Week | Forecast Units | Forecast Value (INR) |
+|---:|---:|---:|
+| 145 | 17,603.73 | 6,908,890.52 |
+| 146 | 23,751.02 | 9,592,994.66 |
+| 147 | 29,851.68 | 12,222,899.36 |
+| 148 | 16,500.80 | 6,245,978.77 |
+| **Four-week total** | **87,707.23** | **34,970,763.31** |
+
+Cold-start SKUs excluded from the main forecast: SKU031, SKU032, and SKU033.
+Their forecasts are generated separately in `outputs/forecast_cold_start.csv`.
+
+### B3. Top 3 SKUs by Category
+
+The SQL query ranks SKUs within each category based on their
+four-week forecast value. A window function calculates each SKU's
+share of its category's total forecast value.
+
+| Category | Rank | SKU ID | Four-week Forecast Value (INR) | Category Value Share (%) |
+|---|---:|---|---:|---:|
+| Beverages | 1 | SKU025 | 1,009,204.85 | 30.52% |
+| Beverages | 2 | SKU024 | 860,388.74 | 26.02% |
+| Beverages | 3 | SKU022 | 760,680.77 | 23.00% |
+| Diyas & Decor | 1 | SKU012 | 1,070,670.31 | 37.12% |
+| Diyas & Decor | 2 | SKU011 | 878,182.87 | 30.45% |
+| Diyas & Decor | 3 | SKU015 | 363,876.34 | 12.62% |
+| Dry Fruits | 1 | SKU006 | 1,938,768.07 | 24.49% |
+| Dry Fruits | 2 | SKU007 | 1,894,293.36 | 23.93% |
+| Dry Fruits | 3 | SKU008 | 1,609,152.36 | 20.33% |
+| Snacks | 1 | SKU016 | 1,119,986.19 | 36.65% |
+| Snacks | 2 | SKU020 | 591,581.14 | 19.36% |
+| Snacks | 3 | SKU018 | 475,725.03 | 15.57% |
+| Staples | 1 | SKU029 | 3,449,487.31 | 28.42% |
+| Staples | 2 | SKU026 | 2,982,037.91 | 24.57% |
+| Staples | 3 | SKU030 | 2,794,611.32 | 23.03% |
+| Sweets | 1 | SKU005 | 1,582,578.83 | 27.90% |
+| Sweets | 2 | SKU004 | 1,273,620.09 | 22.46% |
+| Sweets | 3 | SKU002 | 1,254,076.05 | 22.11% |
+
+Results are generated using `sql/02_rank_forecast.sql`
+and saved in `outputs/top3_skus.csv`.
 
 ## Part C: Backtesting and Model Evaluation
 
